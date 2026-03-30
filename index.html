@@ -29,6 +29,58 @@
     --c7: #facc15;
   }
 
+  :root.light {
+    --bg: #f8f9fc;
+    --surface: #ffffff;
+    --surface2: #f1f4f9;
+    --border: #dde2ed;
+    --accent: #2563eb;
+    --accent2: #7c3aed;
+    --accent3: #059669;
+    --accent4: #ea6c00;
+    --accent5: #db2777;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #94a3b8;
+
+    --c1: #2563eb;
+    --c2: #7c3aed;
+    --c3: #059669;
+    --c4: #ea6c00;
+    --c5: #db2777;
+    --c6: #0284c7;
+    --c7: #d97706;
+  }
+
+  /* ── Theme toggle button ── */
+  #theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    user-select: none;
+  }
+  #theme-toggle:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    border-color: var(--accent);
+  }
+  #theme-toggle .icon-sun  { display: none; }
+  #theme-toggle .icon-moon { display: inline; }
+  :root.light #theme-toggle .icon-sun  { display: inline; }
+  :root.light #theme-toggle .icon-moon { display: none; }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -72,6 +124,11 @@
     letter-spacing: -1px;
     margin-bottom: 16px;
     background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :root.light .hero h1 {
+    background: linear-gradient(135deg, #0f172a 0%, #475569 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -1224,7 +1281,22 @@
 
 </div>
 
+<button id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+  <span class="icon-sun">✳️</span>
+  <span class="icon-moon">🌙</span>
+</button>
+
 <script>
+  // ── Theme toggle ──────────────────────────────────────────
+  function toggleTheme() {
+    const isLight = document.documentElement.classList.toggle('light');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  }
+  // Restore saved preference
+  if (localStorage.getItem('theme') === 'light') {
+    document.documentElement.classList.add('light');
+  }
+
   function toggle(header) {
     const card = header.closest('.stage-card');
     card.classList.toggle('open');
