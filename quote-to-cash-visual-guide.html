@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote-to-Cash: Visual Learning Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f1a;
+    --surface: #141826;
+    --surface2: #1c2236;
+    --border: #262d45;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+
+    --c1: #4f8ef7;
+    --c2: #a78bfa;
+    --c3: #34d399;
+    --c4: #fb923c;
+    --c5: #f472b6;
+    --c6: #38bdf8;
+    --c7: #facc15;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,142,247,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(79,142,247,.3);
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    padding-left: 2px;
+  }
+
+  /* PIPELINE FLOW */
+  .pipeline {
+    margin-bottom: 64px;
+  }
+  .pipeline-track {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .pipeline-step {
+    flex: 1;
+    min-width: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .pipeline-step:hover .step-label { color: var(--text); }
+  .pipeline-step .click-hint {
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .pipeline-step:hover .click-hint { opacity: 1; }
+  .pipeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    right: -1px;
+    width: 2px;
+    height: 20px;
+    background: linear-gradient(to bottom, var(--node-color), transparent);
+    z-index: 2;
+  }
+  .pipeline-connector {
+    position: absolute;
+    top: 38px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--node-color), var(--next-color, var(--node-color)));
+    z-index: 1;
+  }
+  .step-node {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--node-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 3;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.04), 0 8px 24px rgba(0,0,0,.4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .pipeline-step:hover .step-node {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 16px 32px rgba(0,0,0,.5);
+  }
+  .step-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-muted);
+    line-height: 1.3;
+    transition: color .2s;
+  }
+  .step-num {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--node-color);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--node-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* PIPELINE ARROW */
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    color: var(--text-dim);
+    font-size: 18px;
+    margin-top: -10px;
+    flex-shrink: 0;
+  }
+
+  /* STAGE CARDS */
+  .stages { display: flex; flex-direction: column; gap: 20px; margin-bottom: 64px; }
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .stage-card:hover { border-color: var(--card-accent, var(--border)); }
+  .stage-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--card-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    opacity: .9;
+  }
+  .stage-title-group { flex: 1; }
+  .stage-num-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--card-accent);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .stage-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .stage-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .stage-toggle {
+    color: var(--text-dim);
+    font-size: 20px;
+    transition: transform .3s;
+    flex-shrink: 0;
+  }
+  .stage-card.open .stage-toggle { transform: rotate(180deg); }
+  .stage-body {
+    display: none;
+    padding: 0 28px 28px;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+    animation: fadeIn .2s ease;
+  }
+  .stage-card.open .stage-body { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  .side-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .side-box-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .side-box-label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .company-label { color: var(--accent); }
+  .customer-label { color: var(--accent3); }
+  .side-box ul { list-style: none; }
+  .side-box li {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .side-box li:last-child { border-bottom: none; }
+  .side-box li::before { content: '›'; color: var(--text-dim); flex-shrink: 0; }
+
+  .stage-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-top: 20px;
+  }
+  .stage-desc strong { color: var(--text); }
+
+  .key-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(79,142,247,.06);
+    border: 1px solid rgba(79,142,247,.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .key-point .icon { font-size: 16px; flex-shrink: 0; }
+  .key-point span:not(.icon) { display: inline; }
+  .key-point strong { display: inline; white-space: normal; }
+
+  /* FLOW DIAGRAM */
+  .flow-section { margin-bottom: 64px; }
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    overflow-x: auto;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 0;
+  }
+  .flow-box {
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--box-color);
+    background: rgba(var(--box-rgb), .08);
+    position: relative;
+  }
+  .flow-box-icon { font-size: 20px; margin-bottom: 4px; }
+  .flow-box-title { font-size: 11px; font-weight: 600; color: var(--box-color); }
+  .flow-box-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  .flow-arr {
+    padding: 0 6px;
+    color: var(--text-dim);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .flow-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .flow-down-arr {
+    color: var(--text-dim);
+    font-size: 18px;
+    padding: 4px 0;
+    align-self: center;
+  }
+
+  /* COMPARISON TABLE */
+  .table-section { margin-bottom: 64px; }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .summary-table th {
+    background: var(--surface2);
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-table th:first-child { border-radius: 10px 0 0 0; }
+  .summary-table th:last-child { border-radius: 0 10px 0 0; }
+  .summary-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:hover td { background: rgba(255,255,255,.02); }
+  .summary-table td:first-child { color: var(--text); font-weight: 600; }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+
+  /* ACCOUNTING SECTION */
+  .accounting-section { margin-bottom: 64px; }
+  .accounting-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .acct-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .acct-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .acct-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .acct-title { font-size: 14px; font-weight: 600; }
+  .acct-entries { }
+  .acct-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .acct-entry:last-child { border-bottom: none; }
+  .acct-account { color: var(--text-muted); }
+  .acct-dr { color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 11px; }
+  .acct-cr { color: var(--accent5); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* GLOSSARY */
+  .glossary-section { margin-bottom: 64px; }
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .gloss-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    transition: border-color .2s, transform .2s;
+  }
+  .gloss-card:hover {
+    border-color: var(--g-color);
+    transform: translateY(-2px);
+  }
+  .gloss-term {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--g-color);
+    margin-bottom: 8px;
+  }
+  .gloss-def {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* CHEAT SHEET */
+  .cheat-section { margin-bottom: 64px; }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .cheat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .cheat-q { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+  .cheat-a { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.5; }
+
+  /* WRAPPER TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* NAV */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .toc-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; width: 100%; margin-bottom: 4px; }
+  .toc-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .toc-link:hover { color: var(--text); border-color: var(--accent); background: rgba(79,142,247,.08); }
+
+  .divider { height: 1px; background: var(--border); margin: 48px 0; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Odoo · Learning Guide</div>
+  <h1>Quote-to-Cash<br><em style="font-style:italic;opacity:.7">Complete Flow</em></h1>
+  <p>A visual walkthrough of every stage — from creating a quote to collecting the final payment.</p>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <span class="toc-label">Jump to section</span>
+    <a href="#pipeline" class="toc-link">📊 Pipeline Overview</a>
+    <a href="#stages" class="toc-link">🔍 Stage Breakdown</a>
+    <a href="#flow" class="toc-link">🔄 Process Flow</a>
+    <a href="#comparison" class="toc-link">📋 Company vs Customer</a>
+    <a href="#accounting" class="toc-link">💰 Accounting Entries</a>
+    <a href="#glossary" class="toc-link">📖 Glossary</a>
+  </nav>
+
+  <!-- PIPELINE -->
+  <section id="pipeline" class="pipeline">
+    <div class="section-label">01 — Pipeline Overview</div>
+    <div class="pipeline-track">
+
+      <div class="pipeline-step" style="--node-color: var(--c1)" data-stage="stage-1" onclick="goToStage('stage-1')">
+        <div class="step-node" style="background: rgba(79,142,247,.2); color: var(--c1); border: 1.5px solid var(--c1);">
+          <span class="step-num">1</span>📄
+        </div>
+        <div class="step-label">Quotation</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c2)" data-stage="stage-2" onclick="goToStage('stage-2')">
+        <div class="step-node" style="background: rgba(167,139,250,.2); color: var(--c2); border: 1.5px solid var(--c2);">
+          <span class="step-num">2</span>✅
+        </div>
+        <div class="step-label">Sales Order</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c6)" data-stage="stage-3" onclick="goToStage('stage-3')">
+        <div class="step-node" style="background: rgba(56,189,248,.2); color: var(--c6); border: 1.5px solid var(--c6);">
+          <span class="step-num">3</span>📝
+        </div>
+        <div class="step-label">Draft Invoice</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c4)" data-stage="stage-4" onclick="goToStage('stage-4')">
+        <div class="step-node" style="background: rgba(251,146,60,.2); color: var(--c4); border: 1.5px solid var(--c4);">
+          <span class="step-num">4</span>💳
+        </div>
+        <div class="step-label">Down Payment</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c3)" data-stage="stage-5" onclick="goToStage('stage-5')">
+        <div class="step-node" style="background: rgba(52,211,153,.2); color: var(--c3); border: 1.5px solid var(--c3);">
+          <span class="step-num">5</span>🚚
+        </div>
+        <div class="step-label">Delivery</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c5)" data-stage="stage-6" onclick="goToStage('stage-6')">
+        <div class="step-node" style="background: rgba(244,114,182,.2); color: var(--c5); border: 1.5px solid var(--c5);">
+          <span class="step-num">6</span>🧾
+        </div>
+        <div class="step-label">Final Invoice</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+      <div class="pipe-arrow">→</div>
+
+      <div class="pipeline-step" style="--node-color: var(--c7)" data-stage="stage-7" onclick="goToStage('stage-7')">
+        <div class="step-node" style="background: rgba(250,204,21,.2); color: var(--c7); border: 1.5px solid var(--c7);">
+          <span class="step-num">7</span>🏁
+        </div>
+        <div class="step-label">Final Payment</div>
+        <div class="click-hint">↓ open</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- STAGE BREAKDOWN -->
+  <section id="stages">
+    <div class="section-label">02 — Stage-by-Stage Breakdown</div>
+    <div class="stages">
+
+      <!-- 1. Quotation -->
+      <div id="stage-1" class="stage-card" style="--card-accent: var(--c1)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(79,142,247,.15); color: var(--c1);">📄</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 01</div>
+            <div class="stage-title">Quotation</div>
+            <div class="stage-subtitle">A non-binding offer sent to the customer for review</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">A quotation in Odoo is a <strong>draft offer</strong> created by your company — showing products, quantities, prices, taxes, validity, and terms — but <strong>not yet an accepted sales contract</strong>. No stock is reserved, no deliveries are created, and no accounting entries exist at this point.</p>
+          <div class="key-point"><span class="icon">💡</span><span> The customer is <strong>not legally bound</strong> until they accept. The quotation is purely a proposal that can be negotiated or rejected.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side (Odoo Backend)</div>
+              <ul>
+                <li>Sales user creates the quotation in the Sales app</li>
+                <li>Selects: customer, products, quantities, price list, payment terms</li>
+                <li>Status shows as "Quotation" or "Quotation Sent" after emailing</li>
+                <li>No stock reservations, deliveries, or invoices created</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side (Portal / Real World)</div>
+              <ul>
+                <li>Receives a PDF or online quote via email or portal</li>
+                <li>Can read the offer and ask for changes</li>
+                <li>Can accept via email, portal, or online signature</li>
+                <li>Not legally bound until acceptance</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Sales Order -->
+      <div id="stage-2" class="stage-card" style="--card-accent: var(--c2)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(167,139,250,.15); color: var(--c2);">✅</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 02</div>
+            <div class="stage-title">Sales Order (SO)</div>
+            <div class="stage-subtitle">Quotation confirmed → binding order created</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">When the customer accepts the quote, the salesperson clicks <strong>Confirm</strong> — the quotation becomes a <strong>Sales Order (SO)</strong>. This is the pivotal moment: the proposal becomes a real, binding order that triggers operational and financial workflows.</p>
+          <div class="key-point"><span class="icon">⚡</span><span> Confirming the SO automatically generates a <strong>Delivery Order</strong> in the warehouse for stockable products, and unlocks the ability to create invoices.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>Status changes from "Quotation" → "Sales Order"</li>
+                <li>Odoo auto-generates a Delivery picking in Inventory</li>
+                <li>Can now plan/confirm delivery or click "Create Invoice"</li>
+                <li>Down payment or full invoice can be generated from here</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>The customer has effectively placed the order</li>
+                <li>Portal shows status as "confirmed order"</li>
+                <li>Customer sees expected delivery timeline</li>
+                <li>Future invoices will be linked here</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Draft Invoice -->
+      <div id="stage-3" class="stage-card" style="--card-accent: var(--c6)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(56,189,248,.15); color: var(--c6);">📝</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 03</div>
+            <div class="stage-title">Draft Invoice (Pro-forma)</div>
+            <div class="stage-subtitle">Internal invoice — not yet posted in accounting</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">Clicking <strong>Create Invoice</strong> on the SO opens a wizard where you choose the invoice type. Odoo creates a <strong>Draft Invoice</strong> — editable, reviewable, but not yet an official accounting document. <strong>No accounting entries exist until it's posted.</strong></p>
+          <div class="key-point"><span class="icon">⚠️</span><span> Draft invoices can be edited freely — prices, taxes, analytic accounts. Posting (confirming) is the point of no return that creates real accounting entries.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>New invoice appears in Draft state in Invoicing/Accounting</li>
+                <li>Staff can edit lines, taxes, payment terms, references</li>
+                <li>Can be used as pro-forma if sent before posting</li>
+                <li>No accounting entries yet</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>May receive a pro-forma / preliminary invoice</li>
+                <li>Visible in portal as "pending invoice" once shared</li>
+                <li>Legally not yet official — just informational</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Down Payment -->
+      <div id="stage-4" class="stage-card" style="--card-accent: var(--c4)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(251,146,60,.15); color: var(--c4);">💳</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 04</div>
+            <div class="stage-title">Down Payment Invoice + Payment</div>
+            <div class="stage-subtitle">Customer pays a partial advance (e.g., 30%) before delivery</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">A down payment is an <strong>advance portion</strong> of the total order amount paid before delivery. In Odoo, you generate it from the SO by choosing Down Payment in the invoice wizard. The payment is booked to a <strong>liability account</strong> (not revenue yet) until the final invoice settles it.</p>
+          <div class="key-point"><span class="icon">📊</span><span> Accounting-wise, the down payment sits as a <strong>Customer Deposit Liability</strong> until the final invoice clears it — protecting your books from recognizing revenue too early.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>SO → Create Invoice → choose "Down Payment" (% or fixed)</li>
+                <li>Odoo creates draft down-payment invoice via special product</li>
+                <li>Accountant confirms (posts) the invoice to make it official</li>
+                <li>Customer pays → Register Payment → goes to liability account</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>Receives an invoice for the deposit (e.g. 30% of total)</li>
+                <li>Pays via bank transfer, online payment, etc.</li>
+                <li>Sees this payment in portal linked to the order</li>
+                <li>Final invoice will deduct this deposit automatically</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Delivery -->
+      <div id="stage-5" class="stage-card" style="--card-accent: var(--c3)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(52,211,153,.15); color: var(--c3);">🚚</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 05</div>
+            <div class="stage-title">Delivery (Stock Movement)</div>
+            <div class="stage-subtitle">Goods shipped; inventory reduced; delivery validated</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">A <strong>Delivery Order / Picking</strong> moves products from your stock location to the customer. This is an internal warehouse document that keeps inventory accurate and provides traceability from the sales order to physical stock movement. Happens <strong>after the down payment is collected</strong> in this flow.</p>
+          <div class="key-point"><span class="icon">📦</span><span> Policy tip: "No delivery until down payment is paid" reduces your company's financial risk on large or custom orders.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>Delivery smart button appears on SO after confirmation</li>
+                <li>Warehouse team opens delivery in Inventory</li>
+                <li>Picks, packs goods, then clicks Validate</li>
+                <li>On-hand stock decreases; delivery status → Done</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>Receives the physical goods</li>
+                <li>Portal shows delivery status as "Delivered"</li>
+                <li>Already paid the deposit; still owes remaining balance</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Final Invoice -->
+      <div id="stage-6" class="stage-card" style="--card-accent: var(--c5)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(244,114,182,.15); color: var(--c5);">🧾</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 06</div>
+            <div class="stage-title">Final Invoice Confirmation (Posted)</div>
+            <div class="stage-subtitle">Official invoice — revenue recognized, AR created</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">The <strong>Posted / Confirmed Invoice</strong> is the official accounting document that recognizes revenue and creates an Accounts Receivable entry. If a down payment was collected, the final invoice <strong>automatically deducts it</strong>, showing only the remaining balance due. The down-payment liability is cleared/offset at this point.</p>
+          <div class="key-point"><span class="icon">⚖️</span><span> Posting creates real accounting journal entries: <strong>Debit AR, Credit Revenue + Taxes</strong>, and reverses the customer deposit liability from stage 4.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>SO → Create Invoice again (for remaining amount)</li>
+                <li>Odoo shows part already invoiced as down payment</li>
+                <li>Draft final invoice created; accountant reviews and posts</li>
+                <li>Accounting entries created; down-payment liability cleared</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>Receives final invoice: total minus down payment = balance</li>
+                <li>This is the legal document they use to pay the rest</li>
+                <li>Both invoices now visible in portal</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Final Payment -->
+      <div id="stage-7" class="stage-card" style="--card-accent: var(--c7)">
+        <div class="stage-header" onclick="toggle(this)">
+          <div class="stage-icon" style="background: rgba(250,204,21,.15); color: var(--c7);">🏁</div>
+          <div class="stage-title-group">
+            <div class="stage-num-label">Stage 07</div>
+            <div class="stage-title">Remaining Payment + Close</div>
+            <div class="stage-subtitle">Balance paid → AR reconciled → cycle complete</div>
+          </div>
+          <div class="stage-toggle">⌄</div>
+        </div>
+        <div class="stage-body">
+          <p class="stage-desc">The <strong>remaining (final) payment</strong> settles the Accounts Receivable opened by the posted invoice. This closes the entire Quote-to-Cash cycle: the order is fully delivered and fully paid. Odoo reconciles the payment with the invoice and marks it as <strong>Paid</strong>.</p>
+          <div class="key-point"><span class="icon">🎯</span><span> Reconciliation links the payment journal entry to the invoice, so reports show it as settled and AR is cleared from the books.</span></div>
+          <div class="two-col">
+            <div class="side-box">
+              <div class="side-box-label company-label"><span class="dot"></span>Company Side</div>
+              <ul>
+                <li>Open final invoice in Accounting / Invoicing</li>
+                <li>Click Register Payment → enter method, journal, date, amount</li>
+                <li>Confirm → Odoo credits AR, debits Bank/Cash</li>
+                <li>Invoice status: Draft → Posted → In Payment → Paid</li>
+              </ul>
+            </div>
+            <div class="side-box">
+              <div class="side-box-label customer-label"><span class="dot"></span>Customer Side</div>
+              <ul>
+                <li>Pays remaining balance via bank transfer, card, etc.</li>
+                <li>Portal shows: down payment invoice → Paid</li>
+                <li>Portal shows: final invoice → Paid</li>
+                <li>No outstanding balance remains</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FLOW DIAGRAM -->
+  <section id="flow" class="flow-section">
+    <div class="section-label">03 — Visual Process Flow</div>
+    <div class="flow-diagram">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:24px;">
+        <div style="font-size:13px; font-weight:600; color: var(--text-muted);">📈 Linear Flow</div>
+        <div style="flex:1; height:1px; background: var(--border);"></div>
+        <div style="font-size:11px; color: var(--text-dim);">All 7 stages in order</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <!-- Quotation -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(79,142,247,.12); border:1.5px solid var(--c1); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">📄</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c1); margin-top:4px;">QUOTATION</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Draft offer</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">No stock/accounting</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Sales Order -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(167,139,250,.12); border:1.5px solid var(--c2); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">✅</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c2); margin-top:4px;">SALES ORDER</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Confirmed</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">Triggers delivery</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Draft Invoice -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(56,189,248,.12); border:1.5px solid var(--c6); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">📝</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c6); margin-top:4px;">DRAFT INV.</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Pro-forma</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">Not posted yet</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Down Payment -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(251,146,60,.12); border:1.5px solid var(--c4); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">💳</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c4); margin-top:4px;">DOWN PMT.</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Posted + paid</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">Liability account</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Delivery -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(52,211,153,.12); border:1.5px solid var(--c3); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">🚚</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c3); margin-top:4px;">DELIVERY</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Validated</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">Stock → Customer</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Final Invoice -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(244,114,182,.12); border:1.5px solid var(--c5); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">🧾</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c5); margin-top:4px;">FINAL INV.</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Posted</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">Revenue recognized</div>
+        </div>
+        <div style="color:var(--text-dim); font-size:18px; flex-shrink:0;">→</div>
+
+        <!-- Final Payment -->
+        <div style="text-align:center; min-width:90px;">
+          <div style="background:rgba(250,204,21,.12); border:1.5px solid var(--c7); border-radius:12px; padding:12px 8px; margin-bottom:6px;">
+            <div style="font-size:20px;">🏁</div>
+            <div style="font-size:10px; font-weight:700; color:var(--c7); margin-top:4px;">PAID ✓</div>
+            <div style="font-size:9px; color:var(--text-dim); margin-top:2px;">Reconciled</div>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim);">AR cleared</div>
+        </div>
+      </div>
+
+      <!-- Status indicator -->
+      <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border);">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:14px; font-family:'DM Mono', monospace; letter-spacing:1px; text-transform:uppercase;">Invoice Status Lifecycle</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="padding:6px 14px; border-radius:100px; background:rgba(100,116,139,.15); border:1px solid var(--text-dim); font-size:11px; color:var(--text-dim);">Draft</div>
+          <div style="color:var(--text-dim);">→</div>
+          <div style="padding:6px 14px; border-radius:100px; background:rgba(79,142,247,.15); border:1px solid var(--c1); font-size:11px; color:var(--c1);">Posted / Confirmed</div>
+          <div style="color:var(--text-dim);">→</div>
+          <div style="padding:6px 14px; border-radius:100px; background:rgba(251,146,60,.15); border:1px solid var(--c4); font-size:11px; color:var(--c4);">In Payment</div>
+          <div style="color:var(--text-dim);">→</div>
+          <div style="padding:6px 14px; border-radius:100px; background:rgba(52,211,153,.15); border:1px solid var(--c3); font-size:11px; color:var(--c3);">✓ Paid</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- COMPARISON TABLE -->
+  <section id="comparison" class="table-section">
+    <div class="section-label">04 — Company vs Customer Summary</div>
+    <div class="table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>🏢 Company Side (Odoo Backend)</th>
+            <th>👤 Customer Side (Portal / Real World)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(79,142,247,.15); color:var(--c1); border:1px solid rgba(79,142,247,.3);">📄 Quotation</span></td>
+            <td>Sales creates draft quote; no stock or accounting impact.</td>
+            <td>Sees offer; can review, accept, or reject.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(167,139,250,.15); color:var(--c2); border:1px solid rgba(167,139,250,.3);">✅ Sales Order</span></td>
+            <td>Quote confirmed; triggers delivery and allows invoicing.</td>
+            <td>Order is officially placed/accepted.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(56,189,248,.15); color:var(--c6); border:1px solid rgba(56,189,248,.3);">📝 Draft Invoice</span></td>
+            <td>Internal invoice draft; not posted in accounting.</td>
+            <td>May receive pro-forma; knows upcoming payment but not yet final.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(251,146,60,.15); color:var(--c4); border:1px solid rgba(251,146,60,.3);">💳 Down Payment</span></td>
+            <td>Posted invoice for deposit; payment goes to liability account.</td>
+            <td>Pays deposit; order is reserved/secured.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(52,211,153,.15); color:var(--c3); border:1px solid rgba(52,211,153,.3);">🚚 Delivery</span></td>
+            <td>Warehouse validates picking; stock leaves inventory.</td>
+            <td>Receives the physical goods.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(244,114,182,.15); color:var(--c5); border:1px solid rgba(244,114,182,.3);">🧾 Final Invoice</span></td>
+            <td>Official revenue recognition + receivable; down payment deducted.</td>
+            <td>Receives final bill showing deposit already applied; sees remaining amount due.</td>
+          </tr>
+          <tr>
+            <td><span class="stage-badge" style="background:rgba(250,204,21,.15); color:var(--c7); border:1px solid rgba(250,204,21,.3);">🏁 Final Payment</span></td>
+            <td>Registers payment, reconciles invoice; AR cleared → invoice = Paid.</td>
+            <td>Pays remaining balance; order fully settled, no debt.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ACCOUNTING ENTRIES -->
+  <section id="accounting" class="accounting-section">
+    <div class="section-label">05 — Key Accounting Entries</div>
+    <div class="accounting-grid">
+
+      <div class="acct-card">
+        <div class="acct-card-header">
+          <div class="acct-icon" style="background:rgba(251,146,60,.15); color:var(--c4);">💳</div>
+          <div class="acct-title">Down Payment Posted</div>
+        </div>
+        <div class="acct-entries">
+          <div class="acct-entry">
+            <span class="acct-account">Accounts Receivable</span>
+            <span class="acct-dr">DR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Customer Deposit Liability</span>
+            <span class="acct-cr">CR ↑</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="acct-card">
+        <div class="acct-card-header">
+          <div class="acct-icon" style="background:rgba(251,146,60,.15); color:var(--c4);">🏦</div>
+          <div class="acct-title">Down Payment Received</div>
+        </div>
+        <div class="acct-entries">
+          <div class="acct-entry">
+            <span class="acct-account">Bank / Cash Account</span>
+            <span class="acct-dr">DR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Accounts Receivable</span>
+            <span class="acct-cr">CR ↓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="acct-card">
+        <div class="acct-card-header">
+          <div class="acct-icon" style="background:rgba(244,114,182,.15); color:var(--c5);">🧾</div>
+          <div class="acct-title">Final Invoice Posted</div>
+        </div>
+        <div class="acct-entries">
+          <div class="acct-entry">
+            <span class="acct-account">Accounts Receivable</span>
+            <span class="acct-dr">DR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Revenue</span>
+            <span class="acct-cr">CR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Tax Payable</span>
+            <span class="acct-cr">CR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Customer Deposit Liability</span>
+            <span class="acct-dr">DR ↓ (cleared)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="acct-card">
+        <div class="acct-card-header">
+          <div class="acct-icon" style="background:rgba(250,204,21,.15); color:var(--c7);">🏁</div>
+          <div class="acct-title">Final Payment Received</div>
+        </div>
+        <div class="acct-entries">
+          <div class="acct-entry">
+            <span class="acct-account">Bank / Cash Account</span>
+            <span class="acct-dr">DR ↑</span>
+          </div>
+          <div class="acct-entry">
+            <span class="acct-account">Accounts Receivable</span>
+            <span class="acct-cr">CR ↓ (cleared)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div style="margin-top:14px; padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:12px; font-size:12px; color:var(--text-muted); line-height:1.7;">
+      <strong style="color:var(--text);">Color key: </strong>
+      <span style="color:var(--accent3);">Green DR</span> = Debit (asset up or liability/equity down) &nbsp;·&nbsp;
+      <span style="color:var(--accent5);">Pink CR</span> = Credit (liability/revenue up or asset down)
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- GLOSSARY -->
+  <section id="glossary" class="glossary-section">
+    <div class="section-label">06 — Key Terms Glossary</div>
+    <div class="glossary-grid">
+      <div class="gloss-card" style="--g-color: var(--c1)">
+        <div class="gloss-term">Quotation</div>
+        <div class="gloss-def">A non-binding commercial offer showing products, prices, and terms. Can be accepted, rejected, or negotiated.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c2)">
+        <div class="gloss-term">Sales Order (SO)</div>
+        <div class="gloss-def">A confirmed, binding customer order. Triggers delivery orders and unlocks invoice creation in Odoo.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c6)">
+        <div class="gloss-term">Draft Invoice</div>
+        <div class="gloss-def">An internal, editable invoice not yet posted in accounting. No journal entries created. Also called a pro-forma invoice.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c4)">
+        <div class="gloss-term">Down Payment</div>
+        <div class="gloss-def">An advance payment (% or fixed) collected before full delivery. Booked to a liability account until the final invoice.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c3)">
+        <div class="gloss-term">Delivery / Picking</div>
+        <div class="gloss-def">A warehouse document that moves products from your stock location to the customer, reducing on-hand inventory.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c5)">
+        <div class="gloss-term">Posted Invoice</div>
+        <div class="gloss-def">A confirmed, official invoice that creates real accounting journal entries. Revenue is recognized at this point.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--accent)">
+        <div class="gloss-term">Accounts Receivable (AR)</div>
+        <div class="gloss-def">Money your customer owes you. Created when an invoice is posted; cleared when payment is received and reconciled.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--c7)">
+        <div class="gloss-term">Reconciliation</div>
+        <div class="gloss-def">Linking a payment to an invoice so Odoo knows the debt is settled. Moves invoice status to "Paid" and clears AR.</div>
+      </div>
+      <div class="gloss-card" style="--g-color: var(--accent2)">
+        <div class="gloss-term">Liability Account</div>
+        <div class="gloss-def">Where down payment cash is held until the service/goods are fully delivered and final-invoiced. It's money owed to the customer if the deal falls through.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function toggle(header) {
+    const card = header.closest('.stage-card');
+    card.classList.toggle('open');
+  }
+
+  function goToStage(id) {
+    const card = document.getElementById(id);
+    if (!card) return;
+
+    // Open the card if not already open
+    if (!card.classList.contains('open')) {
+      card.classList.add('open');
+    }
+
+    // Scroll to it with a small offset so the header isn't hidden
+    setTimeout(() => {
+      const top = card.getBoundingClientRect().top + window.scrollY - 24;
+      window.scrollTo({ top, behavior: 'smooth' });
+
+      // Flash highlight to signal which card opened
+      card.style.transition = 'box-shadow .15s';
+      card.style.boxShadow = '0 0 0 2px var(--card-accent, #4f8ef7)';
+      setTimeout(() => { card.style.boxShadow = ''; }, 900);
+    }, 50);
+  }
+
+  // Open first card by default
+  document.querySelector('.stage-card').classList.add('open');
+</script>
+</body>
+</html>
